@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import CTASection from '../components/CTASection.astro';
 import ReviewSection from '../components/ReviewSection.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
+import PreferredSourceButton from '../components/PreferredSourceButton.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { BUSINESS } from '../config';
 
@@ -177,6 +178,14 @@ const description =
   </section>
 
   <ReviewSection title="What Our Customers Say" />
+
+  <section class="bg-paper py-12 border-y border-mist/60">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
+      <PreferredSourceButton align="center" caption="Prefer us in Google" />
+      <p class="mt-4 text-charcoal-700 leading-relaxed">Add Southlake Auto Care as a preferred source in Google Search &mdash; our shop and articles will show up more often when you search for auto repair in the Jonesboro / Morrow area.</p>
+    </div>
+  </section>
+
   <RelatedLinks />
   <CTASection
     title="Ready to Meet Your New Shop?"
