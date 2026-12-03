@@ -1,0 +1,91 @@
+---
+/**
+ * Social share bar — a row of share buttons for blog posts.
+ *
+ * Channels chosen for a local auto-shop audience:
+ *  - Facebook   (dominant for local-service share)
+ *  - X / Twitter
+ *  - SMS        (big for mobile readers — the shop already uses SMS)
+ *  - Email
+ *  - Copy link  (universal)
+ *
+ * Share URLs are computed at build time from props so each post ships with
+ * the right URLs baked into the HTML — no runtime hydration needed. The
+ * Copy Link button uses a small inline script (navigator.clipboard).
+ */
+import { SITE_URL } from '../config';
+
+interface Props {
+  /** Path beginning with "/" — e.g. "/blog/slug" */
+  path: string;
+  title: string;
+}
+const { path, title } = Astro.props as Props;
+const absoluteUrl = `${SITE_URL}${path}`;
+const encUrl = encodeURIComponent(absoluteUrl);
+const encTitle = encodeURIComponent(title);
+
+const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+const xHref = `https://twitter.com/intent/tweet?url=${encUrl}&text=${encTitle}`;
+const smsHref = `sms:?&body=${encTitle}%20${encUrl}`;
+const mailHref = `mailto:?subject=${encTitle}&body=${encTitle}%0A%0A${encUrl}`;
+---
+<div class="mt-8 flex flex-wrap items-center gap-3 border-y border-mist/70 py-5">
+  <span class="label text-accent-600">Share</span>
+
+  <a href={fbHref} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"
+     class="inline-flex items-center gap-2 rounded-md border border-mist/70 bg-white px-4 py-2 text-sm font-semibold text-charcoal-900 hover:border-accent-500 hover:text-accent-700 transition-colors">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 22v-8h3l1-4h-4V7.5c0-1.2.3-2 2-2h2V2.2A28 28 0 0 0 14.5 2C11.8 2 10 3.7 10 6.9V10H7v4h3v8h3z"/></svg>
+    Facebook
+  </a>
+
+  <a href={xHref} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)"
+     class="inline-flex items-center gap-2 rounded-md border border-mist/70 bg-white px-4 py-2 text-sm font-semibold text-charcoal-900 hover:border-accent-500 hover:text-accent-700 transition-colors">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21l-6.52 7.45L22 22h-6.797l-4.548-5.94L5.4 22H2.64l6.97-7.96L2 2h6.914l4.112 5.44L18.244 2zm-1.19 18.4h1.882L7.03 3.49H5.016l12.038 16.91z"/></svg>
+    X
+  </a>
+
+  <a href={smsHref} aria-label="Share via text message"
+     class="inline-flex items-center gap-2 rounded-md border border-mist/70 bg-white px-4 py-2 text-sm font-semibold text-charcoal-900 hover:border-accent-500 hover:text-accent-700 transition-colors">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Text
+  </a>
+
+  <a href={mailHref} aria-label="Share via email"
+     class="inline-flex items-center gap-2 rounded-md border border-mist/70 bg-white px-4 py-2 text-sm font-semibold text-charcoal-900 hover:border-accent-500 hover:text-accent-700 transition-colors">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg>
+    Email
+  </a>
+
+  <button type="button" data-copy-url={absoluteUrl} aria-label="Copy link to this post"
+     class="copy-link-btn inline-flex items-center gap-2 rounded-md border border-mist/70 bg-white px-4 py-2 text-sm font-semibold text-charcoal-900 hover:border-accent-500 hover:text-accent-700 transition-colors">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span class="copy-label">Copy link</span>
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('.copy-link-btn').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var url = btn.getAttribute('data-copy-url') || window.location.href;
+        var label = btn.querySelector('.copy-label');
+        try {
+          await navigator.clipboard.writeText(url);
+          if (label) {
+            var original = label.textContent;
+            label.textContent = 'Copied!';
+            setTimeout(function () { label.textContent = original; }, 1800);
+          }
+        } catch (e) {
+          // Fallback for older browsers / insecure contexts
+          var ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta);
+          if (label) { label.textContent = 'Copied!'; setTimeout(function () { label.textContent = 'Copy link'; }, 1800); }
+        }
+      });
+    });
+  })();
+</script>

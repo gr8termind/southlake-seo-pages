@@ -1,0 +1,26 @@
+---
+/**
+ * Google Preferred Sources button. Clicking adds this site as a user's
+ * preferred source in Google Search, then returns them to the page they
+ * came from. Eligible because this is a subdomain (not a /subdirectory).
+ *
+ * The loader script lives in BaseLayout <head>; this component just emits
+ * the target element Google's script enhances into the button.
+ *
+ * Props:
+ *  - align:   justify the button row ('start' | 'center' | 'end')
+ *  - caption: short line shown above the button (optional)
+ */
+interface Props {
+  align?: 'start' | 'center' | 'end';
+  caption?: string;
+}
+const { align = 'start', caption } = Astro.props as Props;
+const justify = align === 'center' ? 'justify-center' : align === 'end' ? 'justify-end' : 'justify-start';
+---
+<div class={`flex flex-col gap-3 ${align === 'center' ? 'items-center text-center' : align === 'end' ? 'items-end text-right' : 'items-start'}`}>
+  {caption && <p class="label text-accent-600">{caption}</p>}
+  <div class={`flex ${justify}`}>
+    <div google-add-preferred-source-btn></div>
+  </div>
+</div>
